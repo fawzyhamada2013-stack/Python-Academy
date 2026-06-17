@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Python Academy PRO</title>
+
+<!-- For Download Certificate -->
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+body{
+  font-family: Arial;
+  background:#0b1220;
+  color:white;
+  text-align:center;
+}
+
+.card{
+  width:380px;
+  margin:20px auto;
+  background:#1e293b;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 0 12px black;
+}
+
+input{
+  width:90%;
+  padding:10px;
+  margin:8px;
+}
+
+button{
+  padding:10px;
+  margin:5px;
+  border:none;
+  background:#22c55e;
+  color:white;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button:hover{background:#16a34a;}
+
+pre{
+  background:#0b1220;
+  padding:10px;
+  border-radius:6px;
+  text-align:left;
+}
+
+.hidden{display:none;}
+
+/* CERTIFICATE */
+.cert{
+  background:white;
+  color:black;
+  border:8px solid #22c55e;
+  padding:15px;
+  border-radius:10px;
+}
+
+.title{
+  font-size:22px;
+  color:#16a34a;
+  font-weight:bold;
+}
+
+.small{font-size:13px;color:#444;}
+
+@media print{
+  button{display:none;}
+  body{background:white;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h2>🐍 Python Academy PRO</h2>
+
+  <input id="user" placeholder="اسم المستخدم">
+  <input id="pass" type="password" placeholder="كلمة المرور">
+
+  <button onclick="register()">تسجيل</button>
+  <button onclick="login()">دخول</button>
+
+  <p id="msg"></p>
+</div>
+
+<!-- APP -->
+<div class="card hidden" id="appBox">
+
+  <h2>مرحبا 👋 <span id="name"></span></h2>
+
+  <p>XP: <span id="xp">0</span></p>
+  <p>Level: <span id="level">1</span></p>
+
+  <button onclick="openCertPage()">📜 الشهادات</button>
+
+  <hr>
+
+  <h3 id="lessonTitle"></h3>
+  <p id="lessonText"></p>
+
+  <pre id="code"></pre>
+
+  <p id="question"></p>
+
+  <div id="answers"></div>
+
+  <p id="result"></p>
+
+  <button onclick="nextLevel()">Next Level</button>
+</div>
+
+<!-- CERTIFICATES PAGE -->
+<div class="card hidden" id="certPage">
+
+  <h2>🏆 Certificates Center</h2>
+
+  <div id="certList"></div>
+
+  <button onclick="back()">رجوع</button>
+</div>
+
+<script>
+
+let username="";
+let xp=0;
+let level=0;
+
+const data=[
+  {
+    level:"Level 1",
+    lesson:"Variables",
+    text:"المتغيرات في Python لتخزين القيم",
+    code:"x = 5\nprint(x)",
+    question:"ما الناتج؟",
+    answers:["5","10","Error"],
+    correct:0
+  },
+  {
+    level:"Level 2",
+    lesson:"If Condition",
+    text:"الجمل الشرطية",
+    code:"if 3 > 2:\n print('Yes')",
+    question:"ما الناتج؟",
+    answers:["Yes","No","Error"],
+    correct:0
+  },
+  {
+    level:"Level 3",
+    lesson:"Loops",
+    text:"التكرار",
+    code:"for i in range(3):\n print(i)",
+    question:"ما الناتج؟",
+    answers:["0 1 2","1 2 3","Error"],
+    correct:0
+  }
+];
+
+let certificates = JSON.parse(localStorage.getItem("certs") || "[]");
+
+// LOGIN
+function register(){
+  localStorage.setItem(user.value, pass.value);
+  msg.innerText="تم التسجيل ✔";
+}
+
+function login(){
+  if(localStorage.getItem(user.value) === pass.value){
+    username=user.value;
+    loginBox.classList.add("hidden");
+    appBox.classList.remove("hidden");
+    name.innerText=username;
+    loadLevel();
+  } else {
+    msg.innerText="خطأ ❌";
+  }
+}
+
+// LOAD LEVEL
+function loadLevel(){
+  let d=data[level];
+
+  lessonTitle.innerText=d.level+" - "+d.lesson;
+  lessonText.innerText=d.text;
+  code.innerText=d.code;
+  question.innerText=d.question;
+
+  answers.innerHTML="";
+
+  d.answers.forEach((a,i)=>{
+    let b=document.createElement("button");
+    b.innerText=a;
+    b.onclick=()=>check(i);
+    answers.appendChild(b);
+  });
+}
+
+// CHECK ANSWER
+function check(i){
+  let d=data[level];
+
+  if(i===d.correct){
+    xp+=20;
+    result.innerText="✔ صح";
+  }else{
+    result.innerText="❌ خطأ";
+  }
+
+  document.getElementById("xp").innerText=xp;
+}
+
+// CREATE CERTIFICATE
+function createCertificate(){
+  let d=data[level];
+
+  let cert={
+    user:username,
+    app:"Python Academy PRO",
+    level:d.level,
+    lesson:d.lesson,
+    msg:"Success comes from practice, patience, and persistence."
+  };
+
+  certificates.push(cert);
+  localStorage.setItem("certs", JSON.stringify(certificates));
+}
+
+// NEXT LEVEL
+function nextLevel(){
+
+  createCertificate();
+
+  level++;
+
+  if(level>=data.length){
+    level=0;
+  }
+
+  loadLevel();
+}
+
+// CERT PAGE
+function openCertPage(){
+  appBox.classList.add("hidden");
+  certPage.classList.remove("hidden");
+
+  certList.innerHTML="";
+
+  let saved = JSON.parse(localStorage.getItem("certs") || "[]");
+
+  saved.forEach((c,i)=>{
+    certList.innerHTML += `
+      <div class="cert" id="cert${i}">
+        <div class="title">🐍 ${c.app}</div>
+        <p><b>User:</b> ${c.user}</p>
+        <p><b>Level:</b> ${c.level}</p>
+        <p><b>Lesson:</b> ${c.lesson}</p>
+        <p>${c.msg}</p>
+
+        <button onclick="downloadCert('cert${i}')">📥 Download</button>
+        <button onclick="shareCert('cert${i}')">📤 Share</button>
+        <button onclick="window.print()">🖨 Print</button>
+      </div>
+    `;
+  });
+}
+
+// DOWNLOAD
+function downloadCert(id){
+  let cert = document.getElementById(id);
+
+  html2canvas(cert).then(canvas=>{
+    let link=document.createElement("a");
+    link.download="certificate.png";
+    link.href=canvas.toDataURL("image/png");
+    link.click();
+  });
+}
+
+// SHARE
+function shareCert(id){
+  let cert=document.getElementById(id);
+
+  html2canvas(cert).then(canvas=>{
+    canvas.toBlob(blob=>{
+      let file=new File([blob],"cert.png",{type:"image/png"});
+
+      if(navigator.share){
+        navigator.share({
+          title:"My Certificate",
+          text:"I completed Python Academy PRO 🐍🏆",
+          files:[file]
+        });
+      }else{
+        alert("المشاركة غير مدعومة");
+      }
+    });
+  });
+}
+
+// BACK
+function back(){
+  certPage.classList.add("hidden");
+  appBox.classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>
